@@ -1123,7 +1123,7 @@
         }
       };
 
-      // Evolution Core Recipes: (Max Weapon + Passive Requirement)
+      // Evolution Core Recipes
       const EVOLUTION_RECIPES = {
         blaster: {
           reqPassive: 'crit',
@@ -1169,6 +1169,18 @@
         }
       };
 
+      // Helper function to calculate XP required for next level smoothly
+      function getXpRequirement(level) {
+        if (level < 10) {
+          return Math.round(18 + level * 10);
+        } else if (level < 25) {
+          return Math.round(110 + (level - 10) * 16);
+        } else {
+          // Late game: gentle linear scaling instead of exponential explosion
+          return Math.round(350 + (level - 25) * 22);
+        }
+      }
+
       // ---------- State ----------
       let state = 'menu';
       let difficulty = 'normal';
@@ -1188,7 +1200,6 @@
         const initialWeapons = { blaster: 0, drone: 0, bloodaura: 0, orbit: 0, lightning: 0, nova: 0 };
         initialWeapons[selectedStarter] = 1;
 
-        // Starter Weapon Passive Perks
         let starterCrit = 0.10;
         let starterHp = 100;
         let starterSpeed = 235;
@@ -1217,7 +1228,8 @@
           evolutions: new Set(),
           player: {
             x: 0, y: 0, vx: 0, vy: 0, radius: 16, angle: 0,
-            hp: starterHp, maxHp: starterHp, speed: starterSpeed, xp: 0, xpNeed: 20, level: 1,
+            hp: starterHp, maxHp: starterHp, speed: starterSpeed, xp: 0,
+            xpNeed: getXpRequirement(1), level: 1,
             magnet: starterMagnet, haste: 1.0, critChance: starterCrit, critMult: 1.75,
             invuln: 0, hitFlash: 0, dashCd: 0, dashMaxCd: 2.2, dashTime: 0,
             dashDirX: 1, dashDirY: 0,
@@ -1320,15 +1332,19 @@
           else type = 'swarmer';
         }
 
+        // Late-game enemy XP scale boost: enemies in later waves yield significantly more XP
+        const waveXpBonus = Math.min(2.8, 1 + (w - 1) * 0.14 + (g.time / 60) * 0.08);
+
         if (type === 'boss') {
           g.bossCount++;
           const bossHp = Math.round((520 + g.bossCount * 360) * scale);
           const names = ['OVERLORD ALPHA', 'CRIMSON TITAN', 'VOID REAPER', 'APEX DREADNOUGHT'];
           const name = names[(g.bossCount - 1) % names.length];
+          const bossBaseXp = Math.round((120 + g.bossCount * 80) * waveXpBonus);
           g.enemies.push({
             type: 'boss', name, x, y, vx: 0, vy: 0, radius: 38,
             hp: bossHp, maxHp: bossHp, speed: 88 + Math.min(35, g.bossCount * 6),
-            damage: 24, xp: 65, score: 500, color: '#f43f5e', hitFlash: 0,
+            damage: 24, xp: bossBaseXp, score: 500, color: '#f43f5e', hitFlash: 0,
             shootCd: 2.0, orbitHitCd: 0
           });
           SFX.boss();
@@ -1338,19 +1354,20 @@
         }
 
         const defs = {
-          swarmer: { radius: 13, hp: 24, speed: 122, damage: 10, xp: 6, score: 15, color: '#fb7185' },
-          bruiser: { radius: 20, hp: 64, speed: 78, damage: 16, xp: 12, score: 35, color: '#a855f7' },
-          spitter: { radius: 15, hp: 36, speed: 94, damage: 12, xp: 11, score: 30, color: '#f59e0b' },
-          charger: { radius: 16, hp: 46, speed: 102, damage: 18, xp: 14, score: 40, color: '#ec4899' }
+          swarmer: { radius: 13, hp: 24, speed: 122, damage: 10, xp: 8, score: 15, color: '#fb7185' },
+          bruiser: { radius: 20, hp: 64, speed: 78, damage: 16, xp: 18, score: 35, color: '#a855f7' },
+          spitter: { radius: 15, hp: 36, speed: 94, damage: 12, xp: 16, score: 30, color: '#f59e0b' },
+          charger: { radius: 16, hp: 46, speed: 102, damage: 18, xp: 22, score: 40, color: '#ec4899' }
         };
         const d = defs[type];
         const hp = Math.round(d.hp * scale);
+        const finalXp = Math.round(d.xp * waveXpBonus);
 
         g.enemies.push({
           type, x, y, vx: 0, vy: 0, radius: d.radius, hp, maxHp: hp,
           speed: d.speed * (1 + Math.min(0.45, g.time * 0.0012)),
           damage: Math.round(d.damage * (difficulty === 'hard' ? 1.2 : 1)),
-          xp: d.xp, score: d.score, color: d.color, hitFlash: 0,
+          xp: finalXp, score: d.score, color: d.color, hitFlash: 0,
           shootCd: rand(1.4, 2.4), chargeState: 'idle', chargeTimer: rand(1.8, 3.0),
           chargeDx: 0, chargeDy: 0, orbitHitCd: 0
         });
@@ -1393,10 +1410,10 @@
           g.shake = Math.max(g.shake, 16);
           spawnParticles(e.x, e.y, '#fb7185', 36, 260, 5.5);
           spawnParticles(e.x, e.y, '#facc15', 22, 220, 4.5);
-          for (let i = 0; i < 8; i++) {
-            const a = (i / 8) * Math.PI * 2;
+          for (let i = 0; i < 10; i++) {
+            const a = (i / 10) * Math.PI * 2;
             g.gems.push({
-              x: e.x + Math.cos(a) * 28, y: e.y + Math.sin(a) * 28,
+              x: e.x + Math.cos(a) * 32, y: e.y + Math.sin(a) * 32,
               val: Math.ceil(e.xp / 4), big: true, isHoming: false
             });
           }
@@ -1404,9 +1421,8 @@
           showBanner('🏆 ปราบบอสสำเร็จ! +BONUS XP & HP', 2.4);
         } else {
           spawnParticles(e.x, e.y, e.color, 10, 150, 3.5);
-          g.gems.push({ x: e.x, y: e.y, val: e.xp, big: e.xp >= 12, isHoming: false });
+          g.gems.push({ x: e.x, y: e.y, val: e.xp, big: e.xp >= 16, isHoming: false });
 
-          // Drops: Heal, Magnet, Nuke, Freeze
           const dropRoll = Math.random();
           if (dropRoll < 0.022) g.pickups.push({ x: e.x, y: e.y, kind: 'heal' });
           else if (dropRoll < 0.035) g.pickups.push({ x: e.x, y: e.y, kind: 'magnet' });
@@ -1935,7 +1951,7 @@
           }
         }
 
-        // Enemy Bullets (Frozen if Freeze Active)
+        // Enemy Bullets
         for (let i = g.enemyBullets.length - 1; i >= 0; i--) {
           const b = g.enemyBullets[i];
           if (g.freezeTimer <= 0) {
@@ -1949,7 +1965,7 @@
           }
         }
 
-        // Enemies AI (Affected by Freeze)
+        // Enemies AI
         let activeBoss = null;
         for (let i = 0; i < g.enemies.length; i++) {
           const e = g.enemies[i];
@@ -1961,7 +1977,6 @@
           const d = Math.hypot(dx, dy) || 1;
           const nx = dx / d, ny = dy / d;
 
-          // If frozen, enemies move at 15% speed and do not shoot
           const speedFactor = g.freezeTimer > 0 ? 0.15 : 1.0;
 
           if (e.type === 'spitter') {
@@ -2058,7 +2073,7 @@
             while (p.xp >= p.xpNeed) {
               p.xp -= p.xpNeed;
               p.level++;
-              p.xpNeed = Math.round(p.xpNeed * 1.32 + 12);
+              p.xpNeed = getXpRequirement(p.level);
               g.pendingLevelUps++;
               didLevelUp = true;
             }
@@ -2266,7 +2281,7 @@
           ctx.restore();
         }
 
-        // Pickups (Heal, Magnet, Nuke, Freeze)
+        // Pickups
         for (const pk of g.pickups) {
           ctx.save();
           ctx.translate(pk.x, pk.y);
