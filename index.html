@@ -1057,10 +1057,24 @@
       }
       updateRecordUI();
 
-      // ---------- Viewport ----------
+      // ---------- Viewport & Adaptive Mobile Zoom ----------
       let viewW = window.innerWidth;
       let viewH = window.innerHeight;
       let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let cameraZoom = 1.0;
+
+      function updateCameraZoom() {
+        const minDim = Math.min(viewW, viewH);
+        if (minDim <= 480) {
+          cameraZoom = 0.62; // มือถือแนวตั้ง / จอแคบมาก: ซูมออกให้กว้างขึ้น ~38%
+        } else if (minDim <= 768) {
+          cameraZoom = 0.74; // มือถือแนวนอน / แท็บเล็ตขนาดเล็ก: ซูมออก ~26%
+        } else if (minDim <= 1024) {
+          cameraZoom = 0.88; // แท็บเล็ต / จอแล็ปท็อป
+        } else {
+          cameraZoom = 1.0;  // หน้าจอ PC ปกติ
+        }
+      }
 
       function resizeCanvas() {
         viewW = window.innerWidth;
@@ -1069,6 +1083,7 @@
         canvas.width = Math.floor(viewW * dpr);
         canvas.height = Math.floor(viewH * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        updateCameraZoom();
       }
       window.addEventListener('resize', resizeCanvas);
       resizeCanvas();
@@ -1176,7 +1191,6 @@
         } else if (level < 25) {
           return Math.round(110 + (level - 10) * 16);
         } else {
-          // Late game: gentle linear scaling instead of exponential explosion
           return Math.round(350 + (level - 25) * 22);
         }
       }
@@ -1309,7 +1323,11 @@
         const w = g.wave;
         const scale = g.enemyScale * (1 + (w - 1) * 0.18 + g.time * 0.0025);
 
-        const spawnDist = Math.max(viewW, viewH) * 0.58 + 70;
+        // คำนวณระยะสปอว์นศัตรูตามขนาด Viewport ที่ถูกขยายด้วยกล้อง
+        const effectiveViewW = viewW / cameraZoom;
+        const effectiveViewH = viewH / cameraZoom;
+        const spawnDist = Math.max(effectiveViewW, effectiveViewH) * 0.58 + 80;
+
         let x = 0, y = 0;
         for (let tries = 0; tries < 10; tries++) {
           const a = Math.random() * Math.PI * 2;
@@ -1332,7 +1350,6 @@
           else type = 'swarmer';
         }
 
-        // Late-game enemy XP scale boost: enemies in later waves yield significantly more XP
         const waveXpBonus = Math.min(2.8, 1 + (w - 1) * 0.14 + (g.time / 60) * 0.08);
 
         if (type === 'boss') {
@@ -1454,12 +1471,12 @@
         return best;
       }
 
-      // ---------- Weapons Update (With Evolution Cores) ----------
+      // ---------- Weapons Update ----------
       function updateWeapons(dt) {
         const g = game;
         const p = g.player;
 
-        // 1. Pulse Blaster / Hyper Blaster (Evolved)
+        // 1. Pulse Blaster / Hyper Blaster
         const bLvl = p.weapons.blaster;
         const isBlasterEvo = g.evolutions.has('blaster');
         if (bLvl > 0) {
@@ -1469,14 +1486,14 @@
             let canFire = false;
 
             if (autoAim) {
-              const target = getNearestEnemy(p.x, p.y, 560);
+              const target = getNearestEnemy(p.x, p.y, 620);
               if (target) {
                 aimAngle = Math.atan2(target.y - p.y, target.x - p.x);
                 canFire = true;
               }
             } else {
-              const worldMx = mouse.x - viewW / 2 + g.camX;
-              const worldMy = mouse.y - viewH / 2 + g.camY;
+              const worldMx = (mouse.x - viewW / 2) / cameraZoom + g.camX;
+              const worldMy = (mouse.y - viewH / 2) / cameraZoom + g.camY;
               aimAngle = Math.atan2(worldMy - p.y, worldMx - p.x);
               canFire = true;
             }
@@ -1496,7 +1513,7 @@
                   damage: dmg,
                   pierce: isBlasterEvo ? 99 : (bLvl >= 5 ? 2 : 1),
                   hitIds: new Set(),
-                  life: 1.25,
+                  life: 1.35,
                   color: isBlasterEvo ? '#facc15' : '#7dd3fc'
                 });
               }
@@ -1508,7 +1525,7 @@
           }
         }
 
-        // 2. Laser Drone / Orbital Strike Matrix (Evolved)
+        // 2. Laser Drone / Orbital Strike Matrix
         const dLvl = p.weapons.drone;
         const isDroneEvo = g.evolutions.has('drone');
         if (dLvl > 0) {
@@ -1523,10 +1540,10 @@
               const drX = p.x + Math.cos(dAngle) * 52;
               const drY = p.y + Math.sin(dAngle) * 52;
 
-              const target = getNearestEnemy(drX, drY, 650);
+              const target = getNearestEnemy(drX, drY, 720);
               if (target) {
                 const tAngle = Math.atan2(target.y - drY, target.x - drX);
-                const beamLen = 700;
+                const beamLen = 780;
                 const endX = drX + Math.cos(tAngle) * beamLen;
                 const endY = drY + Math.sin(tAngle) * beamLen;
 
@@ -1559,7 +1576,7 @@
           }
         }
 
-        // 3. Blood Aura / Crimson Eclipse (Evolved)
+        // 3. Blood Aura / Crimson Eclipse
         const aLvl = p.weapons.bloodaura;
         const isAuraEvo = g.evolutions.has('bloodaura');
         if (aLvl > 0) {
@@ -1596,7 +1613,7 @@
           }
         }
 
-        // 4. Orbital Blades / Quantum Blades (Evolved)
+        // 4. Orbital Blades / Quantum Blades
         const oLvl = p.weapons.orbit;
         const isOrbitEvo = g.evolutions.has('orbit');
         if (oLvl > 0) {
@@ -1631,13 +1648,13 @@
           }
         }
 
-        // 5. Chain Lightning / Thunderstorm (Evolved)
+        // 5. Chain Lightning / Thunderstorm
         const lLvl = p.weapons.lightning;
         const isLightEvo = g.evolutions.has('lightning');
         if (lLvl > 0) {
           p.timers.lightning -= dt * p.haste;
           if (p.timers.lightning <= 0) {
-            const first = getNearestEnemy(p.x, p.y, isLightEvo ? 550 : 380);
+            const first = getNearestEnemy(p.x, p.y, isLightEvo ? 580 : 420);
             if (first) {
               const jumps = isLightEvo ? 14 : (lLvl + 2);
               const dmg = Math.round((22 + lLvl * 11) * (isLightEvo ? 2.1 : 1));
@@ -1673,7 +1690,7 @@
           }
         }
 
-        // 6. Nova Shockwave / Supernova (Evolved)
+        // 6. Nova Shockwave / Supernova
         const nLvl = p.weapons.nova;
         const isNovaEvo = g.evolutions.has('nova');
         if (nLvl > 0) {
@@ -1711,7 +1728,7 @@
 
         const pool = [];
 
-        // Check Evolution Core Eligibilities
+        // Evolution Check
         for (const wKey of Object.keys(EVOLUTION_RECIPES)) {
           if (!game.evolutions.has(wKey)) {
             const recipe = EVOLUTION_RECIPES[wKey];
@@ -2086,7 +2103,7 @@
           return;
         }
 
-        // Pickups (Heal, Magnet, Nuke, Freeze)
+        // Pickups
         for (let i = g.pickups.length - 1; i >= 0; i--) {
           const pk = g.pickups[i];
           const d = dist(pk.x, pk.y, p.x, p.y);
@@ -2171,7 +2188,7 @@
         dashText.textContent = dashReady ? 'พร้อมใช้งาน' : `${p.dashCd.toFixed(1)}s`;
       }
 
-      // ---------- Render ----------
+      // ---------- Render with Camera Zoom ----------
       let bgTick = 0;
 
       function render() {
@@ -2199,14 +2216,19 @@
         const shakeY = g.shake > 0 ? rand(-g.shake, g.shake) : 0;
 
         ctx.save();
-        ctx.translate(viewW / 2 - g.camX + shakeX, viewH / 2 - g.camY + shakeY);
+        // จัดจุดกึ่งกลางของหน้าจอ และขยายมุมมองด้วย cameraZoom
+        ctx.translate(viewW / 2 + shakeX, viewH / 2 + shakeY);
+        ctx.scale(cameraZoom, cameraZoom);
+        ctx.translate(-g.camX, -g.camY);
 
-        // Grid
+        // Tactical Grid
         const gridSize = 64;
-        const startX = Math.floor((g.camX - viewW / 2) / gridSize) * gridSize;
-        const endX = g.camX + viewW / 2 + gridSize;
-        const startY = Math.floor((g.camY - viewH / 2) / gridSize) * gridSize;
-        const endY = g.camY + viewH / 2 + gridSize;
+        const effectiveHalfW = (viewW / cameraZoom) / 2 + gridSize;
+        const effectiveHalfH = (viewH / cameraZoom) / 2 + gridSize;
+        const startX = Math.floor((g.camX - effectiveHalfW) / gridSize) * gridSize;
+        const endX = g.camX + effectiveHalfW;
+        const startY = Math.floor((g.camY - effectiveHalfH) / gridSize) * gridSize;
+        const endY = g.camY + effectiveHalfH;
 
         ctx.strokeStyle = g.freezeTimer > 0 ? 'rgba(165, 243, 252, 0.12)' : 'rgba(148, 163, 184, 0.07)';
         ctx.lineWidth = 1;
@@ -2523,7 +2545,7 @@
         }
         ctx.globalAlpha = 1;
 
-        // Texts
+        // Floating Texts
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         for (const t of g.texts) {
@@ -2537,7 +2559,7 @@
 
         ctx.restore();
 
-        // Virtual Joystick
+        // Virtual Touch Joystick
         if (touchStick.active) {
           ctx.save();
           ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
