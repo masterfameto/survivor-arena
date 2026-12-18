@@ -1,29 +1,52 @@
 # ⚔️ Survivor Arena — Enhanced Edition
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Engine](https://img.shields.io/badge/Engine-HTML5%20Canvas-orange.svg)]()
-[![Audio](https://img.shields.io/badge/Audio-Web%20Audio%20API-green.svg)]()
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![HTML5 / Canvas](https://img.shields.io/badge/Platform-HTML5%20Canvas-orange.svg)](#)
+[![No Dependencies](https://img.shields.io/badge/Dependencies-None%20(Pure%20JS)-success.svg)](#)
 
-เกม Roguelite เอาชีวิตรอดจากฝูงศัตรูบนเบราว์เซอร์ เขียนด้วย HTML5 Canvas และ JavaScript ล้วนแบบ Single-file (`index.html`) ไม่ต้องติดตั้ง เล่นได้ทั้งบน PC และมือถือ
-
----
-
-## ⚡ ฟีเจอร์เด่น
-
-* **Combat & Mobility:** ระบบ Dash หลบพร้อมอมตะชั่วครู่, สลับเล็งอัตโนมัติ / ตามเมาส์, รองรับ Virtual Joystick บนมือถือ
-* **Roguelite Upgrades:** สุ่มเลือกการ์ดอัปเกรดเมื่อเลเวลอัป มี 4 อาวุธ (Blaster, Orbit, Lightning, Nova) และ 5 สกิลติดตัว
-* **Enemies & Bosses:** ศัตรู 4 รูปแบบ พร้อม Overlord Boss ประจำเวฟทุก 60 วินาที
-* **Audio & Effects:** เสียงสังเคราะห์ในตัวผ่าน Web Audio API, หน้าจอ HUD แสดงผลลื่นไหล และบันทึก High Score ลง LocalStorage
+เกมแนว **Top-Down Arena Survival Roguelite** บนเว็บเบราว์เซอร์ สร้างด้วย HTML5 Canvas และ Vanilla JavaScript แบบ **Single-file (`index.html`)** เล่นได้ทันทีโดยไม่ต้องติดตั้งหรือใช้ไลบรารีภายนอก
 
 ---
 
-## 🎮 การควบคุม
+## 🌟 ฟีเจอร์ใหม่ & จุดเด่น (Enhanced Edition)
 
-| การกระทำ | PC / Mac | มือถือ / แท็บเล็ต |
+- 🎮 **ระบบเลือกอาวุธตั้งต้น (Starter Weapon Selection):** เลือกอาวุธประจำตัว 1 จาก 6 ชนิดก่อนเริ่มเล่น พร้อมรับโบนัส Passive ประจำสายทันที
+- ⚡ **ระบบ Evolution Core (EX Tier):** เมื่ออัปเกรดอาวุธหลักถึงเลเวลสูงสุดคู่กับสกิลติดตัวตามสูตร จะปลดล็อกการวิวัฒนาการเป็นอาวุธขั้นสุดยอดสีทอง
+- 📱 **Adaptive Mobile Zoom:** ซูมมุมมองกล้องออกอัตโนมัติเมื่อเล่นบนมือถือ ($0.62\times$) ช่วยให้มุมมองกว้าง ไม่อึดอัด พร้อม Virtual Joystick + ปุ่ม Dash
+- 💣 **ไอเทมสนับสนุนในสนามรบ:** นิวเคลียร์ล้างจอ (`💣`), หยุดเวลาชั่วคราว (`⏱️`), แม่เหล็กดูด XP ทั้งฉาก (`🧲`) และกล่องพยาบาล (`+`)
+- 📈 **Late-Game XP Balancing:** ปรับสูตรการสะสมเลเวลช่วงท้ายเกมและตัวคูณ XP ตามเวฟ ให้การเก็บเลเวลลื่นไหล ไม่ตันนาน
+- 🛡️ **ระบบปัดทำลายกระสุน:** ใบมีดโคจร (Orbital Blades) สามารถฟันทำลายกระสุนของศัตรูได้
+- 🎵 **Web Audio API Sound Effects:** ระบบเสียงเอฟเฟกต์สังเคราะห์ในตัว เปิด/ปิดได้
+
+---
+
+## 🗡️ คลังอาวุธและการวิวัฒนาการ (Evolution Core)
+
+สะสมอาวุธหลักจนเต็มแมกซ์ + มีสกิลติดตัวที่กำหนดอย่างน้อย Lv.1 เพื่อปลดล็อกการ์ดสีทองในการเลเวลอัปครั้งถัดไป:
+
+| อาวุธหลัก (Max Lv.) | สกิลติดตัวที่ต้องการ | ผลลัพธ์ Evolution Core (EX Tier) |
 | :--- | :--- | :--- |
-| **เคลื่อนที่** | `W` `A` `S` `D` หรือ ลูกศร | Virtual Joystick บนจอ |
-| **แดช (Dash)** | `Spacebar` หรือ `Shift` | ปุ่ม **DASH** |
-| **เลือกอัปเกรด** | คลิก หรือกดปุ่ม `1`, `2`, `3` | แตะเลือกการ์ด |
-| **หยุดเกม** | `P` หรือ `Esc` | ปุ่ม `⏸` |
+| 🔫 **ปืนพลาสมา** | 🎯 จุดตาย (Critical Edge) | 🌟 **Hyper Blaster Core** — กระสุนดาวทะลวงศัตรูทุกตัว ไม่จำกัดจำนวน |
+| 🌀 **ใบมีดโคจร** | 👟 บูสเตอร์ความเร็ว (Agility) | 💫 **Quantum Blades Core** — 8 ใบมีดความเร็วสูง สลายทุก Projectile รอบตัว |
+| 🛸 **โดรนยิงเลเซอร์** | ⏱️ เร่งคูลดาวน์ (Overclock) | 🛰️ **Orbital Strike Matrix** — ฝูงโดรน 6 ลำ กวาดเลเซอร์ยักษ์สีทองต่อเนื่อง |
+| 🩸 **ออร่าโลหิต** | ❤️ เกราะชีวิต (Vitality) | 🩸✨ **Crimson Eclipse Core** — ออร่าขยายกว้างมหาศาล เผาแรง x3 พร้อมดูดเลือดตลอดเวลา |
+| ⚡ **สายฟ้าลูกโซ่** | 🧲 สนามแม่เหล็ก (Magnetism) | ⚡🌪️ **Thunderstorm Core** — ผ่าอสุนีบาตชิ่ง 14 เป้าหมาย พร้อมสตั๊นศัตรู |
+| 💥 **คลื่นกระแทกโนวา** | ⏱️ เร่งคูลดาวน์ (Overclock) | 💥👑 **Supernova Core** — มหาคลื่นพลังงาน 2 ระลอกซ้อน ผลักศัตรูถอยทั้งจอ |
 
 ---
+
+## 🕹️ ปุ่มควบคุม
+
+| ฟังก์ชัน | คีย์บอร์ด & เมาส์ (PC) | หน้าจอสัมผัส (Mobile / Tablet) |
+| :--- | :--- | :--- |
+| **เคลื่อนที่** | `W` `A` `S` `D` หรือ `ปุ่มลูกศร` | ลากนิ้วบนหน้าจอ (Virtual Joystick) |
+| **แดชหลบหลีก** | `Spacebar` หรือ `Shift` | แตะปุ่ม **DASH** มุมขวาล่าง |
+| **เล็งเป้าหมาย** | ปุ่ม `🎯` สลับ Auto-Aim / เมาส์ | โหมดเล็งอัตโนมัติ (Auto-Aim) |
+| **หยุดเกม** | `P` หรือ `Escape` | แตะปุ่ม `⏸` บนแถบสถานะ |
+| **เลือกการ์ดอัปเกรด** | คลิกการ์ด หรือกดเลข `1`, `2`, `3` | แตะการ์ดที่ต้องการ |
+
+---
+
+## 📄 License
+
+โปรเจกต์นี้เผยแพร่ภายใต้ [MIT License](LICENSE) สามารถนำไปต่อยอดและพัฒนาต่อได้อย่างอิสระ
